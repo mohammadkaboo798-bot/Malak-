@@ -49,11 +49,12 @@
   ];
   const additions=`<style>
     #gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:14px}
-    #gallery .memory-card{margin:0;padding:7px;overflow:hidden;border:1px solid #f4b8d277;border-radius:18px;background:linear-gradient(145deg,#ffffff1c,#ffffff08);box-shadow:0 10px 28px #17081555;transition:transform .25s,box-shadow .25s}
+    #gallery .memory-card{margin:0;padding:7px;overflow:hidden;border:1px solid #f4b8d277;border-radius:18px;background:linear-gradient(145deg,#ffffff1c,#ffffff08);box-shadow:0 10px 28px #17081555}
     #gallery .memory-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px #17081577}
     #gallery .memory-card img{display:block;width:100%;height:220px;max-height:none;object-fit:cover;border:0;border-radius:12px;background:#32152e}
     #gallery .memory-card video{display:block;width:100%;height:220px;max-height:none;object-fit:contain;border:0;border-radius:12px;background:#170d14}
     #gallery .memory-caption{padding:7px 3px 2px;text-align:center;color:#ffe0ec;font-size:12px}
+    #gallery .memory-card.memory-load-error{display:none}
     @media(max-width:520px){#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#gallery .memory-card img,#gallery .memory-card video{height:190px}}
     @media(prefers-reduced-motion:reduce){#gallery .memory-card{transition:none}}
   </style><script>
@@ -66,14 +67,17 @@
           card.className='memory-card';
           if(kind==='video'){
             const video=document.createElement('video');
-            video.src='assets/'+encodeURIComponent(name);video.controls=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.preload='metadata';video.setAttribute('aria-label','فيديو ذكرى '+(index+1));
+            video.src='assets/'+encodeURIComponent(name);video.controls=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.preload='metadata';
+            video.addEventListener('error',function(){card.remove();});
             card.appendChild(video);
           }else{
             const image=document.createElement('img');
             image.src='assets/'+encodeURIComponent(name);image.alt='صورة من ذكرياتنا '+(index+1);image.loading='lazy';image.decoding='async';
+            image.addEventListener('error',function(){card.remove();});
             card.appendChild(image);
           }
-          const caption=document.createElement('figcaption');caption.className='memory-caption';caption.textContent=kind==='video'?'ذكرى بالفيديو ♡':'ذكرى جميلة ♡';card.appendChild(caption);gallery.appendChild(card);
+          const caption=document.createElement('figcaption');caption.className='memory-caption';caption.textContent=kind==='video'?'ذكرى بالفيديو ♡':'ذكرى جميلة ♡';card.appendChild(caption);
+          gallery.appendChild(card);
         });
       }
       addUploadedMemories();
@@ -88,7 +92,7 @@
     if(!original.includes('</body>'))throw new Error('Original page markup is unavailable');
     document.open();document.write(original.replace('</body>',additions+'</body>'));document.close();
   }catch(error){
-    document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#32152e;color:#fff3f7;font-family:sans-serif;text-align:center"><p>تعذر تحميل الصفحة الآن. يرجى المحاولة مرة أخرى بعد قليل ❤️</p></main>';
+    document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#32152e;color:#fff3f7;font-family:sans-serif;text-align:center"><p>تعذر تحميل الصفحة الأصلية.</p></main>';
   }
 })();
 </script>
